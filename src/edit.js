@@ -99,7 +99,13 @@ const Edit = (props) => {
 							<div className={`eb-testimonial-wrapper ${blockId} ${layoutPreset}`} data-id={blockId}>
 								<div className="eb-testimonial-container">
 									<div className={`eb-avatar-container ${avatarInline ? "avatar-inline" : "avatar-basic"}`}>
-										{(imageUrl || isSelected) && (
+										{/*
+										  Always rendered, as before ab27448. Unmounting it when the
+										  block lost selection collapsed the avatar box on mousedown, so
+										  whatever sat below (the next block's "Choose" button) moved up
+										  before mouseup and the click was lost. The upload placeholder is
+										  hidden, not removed, while the block is not selected.
+										*/}
 										<div className="image-container">
 											<div className="eb-avatar-style" />
 											<MediaUpload
@@ -118,12 +124,14 @@ const Edit = (props) => {
 															label={__("Upload Image", "testimonial-wp-block")}
 															icon="format-image"
 															onClick={open}
+															style={isSelected ? undefined : { visibility: "hidden" }}
+															aria-hidden={isSelected ? undefined : true}
+															tabIndex={isSelected ? undefined : -1}
 														/>
 													)
 												}
 											/>
 										</div>
-										)}
 
 										{!infoAfterDescription && (
 											<div className="eb-userinfo-container">
