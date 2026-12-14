@@ -458,6 +458,11 @@ export default function Style(props) {
                 display: flex;
                 flex-direction: column;
             }
+            /* style.scss shows the Style 4 image as flex at 0,3,0, above the generic
+               .${blockId} .image-container rule, so hide it at a higher specificity. */
+            .eb-testimonial-wrapper.${blockId}.layout-preset-4 .image-container {
+                display: none;
+            }
             ${sideTextOrder}`;
     const sideImageStyleTab = isSideImage && displayAvatar
         ? `.eb-testimonial-wrapper.${blockId}.layout-preset-4 .eb-testimonial-container {
