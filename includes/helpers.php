@@ -142,18 +142,14 @@ class Testimonial_Helper
                 ));
             }
 
-			wp_register_style(
-				'essential-blocks-iconpicker-css',
-				TESTIMONIAL_BLOCKS_ADMIN_URL . 'dist/style-modules.css',
-				[],
-				TESTIMONIAL_BLOCKS_VERSION,
-				'all'
-			);
-
+            // `testimonial-wp-block-style-modules` (the template browser and its
+            // modal) is registered on `init` in testimonial-wp-block.php. It was
+            // registered here as `essential-blocks-iconpicker-css`, a handle eleven
+            // Essential Blocks plugins share, so this plugin's file never loaded.
             wp_enqueue_style(
                 'testimonial-wp-block-controls-css',
                 TESTIMONIAL_BLOCKS_ADMIN_URL . '/dist/modules.css',
-                array('essential-blocks-iconpicker-css'),
+                array('testimonial-wp-block-style-modules'),
                 $controls_version,
                 'all'
             );

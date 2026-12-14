@@ -83,6 +83,26 @@ function create_block_testimonial_block_init() {
         define( 'TESTIMONIAL_BLOCKS_ADMIN_PATH', dirname( __FILE__ ) );
     }
 
+    /**
+     * The template browser ("Choose" / "Start Blank"), its modal and the
+     * reusable-block notice, under this plugin's own handle.
+     *
+     * It was registered as `essential-blocks-iconpicker-css`, a handle eleven
+     * Essential Blocks plugins register for their own style-modules.css.
+     * wp_register_style() keeps only the first, which is another plugin's
+     * icon-picker sheet, so this file never loaded and the Choose template screen
+     * and modal rendered unstyled. Registered here, on `init`, so the block's
+     * editor style can pull it into the editor canvas (below); the controls
+     * stylesheet enqueues it in the admin document, where the modal renders.
+     */
+    wp_register_style(
+        'testimonial-wp-block-style-modules',
+        TESTIMONIAL_BLOCKS_ADMIN_URL . 'dist/style-modules.css',
+        [],
+        TESTIMONIAL_BLOCKS_VERSION,
+        'all'
+    );
+
     $script_asset_path = TESTIMONIAL_BLOCKS_ADMIN_PATH . "/dist/index.asset.php";
     if ( ! file_exists( $script_asset_path ) ) {
         // Build output missing. Bail out of registration instead of fataling the site.
@@ -163,7 +183,12 @@ function create_block_testimonial_block_init() {
     wp_register_style(
         'create-block-testimonial-block-frontend-style',
         $style_css,
-        [ 'essential-blocks-animation', 'testimonial-wp-block-fontawesome' ],
+        array_merge(
+            [ 'essential-blocks-animation', 'testimonial-wp-block-fontawesome' ],
+            // The "Choose" / "Start Blank" placeholder renders in the editor canvas,
+            // which only receives block styles. Front-end pages never need it.
+            is_admin() ? [ 'testimonial-wp-block-style-modules' ] : []
+        ),
         TESTIMONIAL_BLOCKS_VERSION
     );
 
