@@ -1,5 +1,5 @@
 === Testimonial Block ===
-Contributors: wpdevteam, re_enter_rupok, Asif2BD, rahat89
+Contributors: wpdevteam, re_enter_rupok, Asif2BD, rahat89, RahatSheikhLeon
 Tags: block, blocks, testimonial, testimonials, testimony, testimonial showcase, gutenberg, gutenberg blocks
 Requires at least: 6.0
 Tested up to: 7.2
