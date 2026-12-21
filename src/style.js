@@ -1,3 +1,4 @@
+import { cssUrl } from "./css-url";
 import { WrpBdShadow, TestimonialWrapBg, QUOTE_SIZE, IMG_WIDTH, ImgBdShadow, RATING_SIZE, IMG_GAP } from "./constants";
 
 const {
@@ -344,7 +345,7 @@ export default function Style(props) {
 		}
 		.${blockId} .eb-avatar-style,
         .eb-testimonial-wrapper.${blockId}.layout-preset-2 .image-container .eb-avatar-style {
-			${imageUrl ? `background-image: url("${imageUrl}");` : ""}
+			${imageUrl ? `background-image: url("${cssUrl(imageUrl)}");` : ""}
 			border-radius: ${borderRadius}%;
 			display: ${imageUrl ? "block" : "none"};
             ${imgWidthStylesDesktop}
