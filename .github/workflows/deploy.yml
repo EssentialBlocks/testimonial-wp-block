@@ -80,6 +80,7 @@ jobs:
       - name: Running NPM Install & Build
         run: |
           npm ci
+          npm ci --prefix controls
           npm run build
 
       - name: WordPress Plugin Deploy
