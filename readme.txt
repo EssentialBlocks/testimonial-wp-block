@@ -94,7 +94,7 @@ Yes, it will work with any standard WordPress theme.
 
 == Changelog ==
 
-= 1.3.4 - 17/12/2026 =
+= 1.3.4 - 22/12/2026 =
 * Added: Style 4 (Side Image) layout preset
 * Fixed: Duplicate block ID after template insert
 * Fixed: Choose template screen styling
