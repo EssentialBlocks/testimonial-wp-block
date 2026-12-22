@@ -97,37 +97,59 @@ class Testimonial_Helper
                 $eb_breakpoints = array('tablet' => 1024, 'mobile' => 767);
             }
 
-            wp_localize_script('testimonial-blocks-controls-util', 'EssentialBlocksLocalize', array(
+            /**
+             * `TestimonialWpBlockLocalize`, not `EssentialBlocksLocalize`.
+             *
+             * wp_localize_script() prints a plain global `var`. Every Essential
+             * Blocks plugin printed the same name, so whichever printed last
+             * replaced everyone else's data, and the bundles read it at render
+             * time: the inserter preview asked for
+             * `undefinedassets/images/user.jpg`, and a last printer without
+             * `responsiveBreakpoints` broke every plugin's tablet/mobile preview.
+             *
+             * The build maps the free `EssentialBlocksLocalize` /
+             * `eb_conditional_localize` references in dist/modules.js and
+             * dist/index.js onto these names (config/localize.js).
+             */
+            wp_localize_script('testimonial-blocks-controls-util', 'TestimonialWpBlockLocalize', array(
+                // Kept as a float: helpers compare it numerically (`eb_wp_version >= 5.8`).
                 'eb_wp_version' => (float) get_bloginfo('version'),
+                'eb_wp_version_string' => get_bloginfo('version'),
                 'rest_rootURL' => get_rest_url(),
+                // The inserter preview's avatar is `eb_plugins_url . assets/images/user.jpg`.
+                'eb_plugins_url' => TESTIMONIAL_BLOCKS_ADMIN_URL,
+                'image_url' => TESTIMONIAL_BLOCKS_ADMIN_URL . 'assets/images',
+                'ajax_url' => admin_url('admin-ajax.php'),
                 'responsiveBreakpoints' => array(
                     'tablet' => (int) $eb_breakpoints['tablet'],
                     'mobile' => (int) $eb_breakpoints['mobile'],
                 ),
+                'googleFont' => 'true',
+                'fontAwesome' => 'true',
+                'is_pro_active' => 'false',
+                // Destructured / indexed without an optional chain by the controls.
+                'all_blocks' => (object) array(),
+                'all_blocks_default' => (object) array(),
             ));
 
             if ($pagenow == 'post-new.php' || $pagenow == 'post.php') {
-                wp_localize_script('testimonial-blocks-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('testimonial-blocks-controls-util', 'TestimonialWpBlockConditionalLocalize', array(
                     'editor_type' => 'edit-post'
                 ));
             } else if ($pagenow == 'site-editor.php' || $pagenow == 'themes.php') {
-                wp_localize_script('testimonial-blocks-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('testimonial-blocks-controls-util', 'TestimonialWpBlockConditionalLocalize', array(
                     'editor_type' => 'edit-site'
                 ));
             }
 
-			wp_register_style(
-				'essential-blocks-iconpicker-css',
-				TESTIMONIAL_BLOCKS_ADMIN_URL . 'dist/style-modules.css',
-				[],
-				TESTIMONIAL_BLOCKS_VERSION,
-				'all'
-			);
-
+            // `testimonial-wp-block-style-modules` (the template browser and its
+            // modal) is registered on `init` in testimonial-wp-block.php. It was
+            // registered here as `essential-blocks-iconpicker-css`, a handle eleven
+            // Essential Blocks plugins share, so this plugin's file never loaded.
             wp_enqueue_style(
                 'testimonial-wp-block-controls-css',
                 TESTIMONIAL_BLOCKS_ADMIN_URL . '/dist/modules.css',
-                array('essential-blocks-iconpicker-css'),
+                array('testimonial-wp-block-style-modules'),
                 $controls_version,
                 'all'
             );

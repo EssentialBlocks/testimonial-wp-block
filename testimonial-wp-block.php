@@ -4,7 +4,7 @@
  * Plugin Name:     Testimonial Block
  * Plugin URI:      https://essential-blocks.com
  * Description:     Display testimonials & gain instant credibility
- * Version:         1.3.3
+ * Version:         1.3.4
  * Author:          WPDeveloper
  * Author URI:      https://wpdeveloper.net
  * License:         GPL-3.0-or-later
@@ -74,7 +74,7 @@ function testimonial_wp_block_style_handler_missing_notice() {
 function create_block_testimonial_block_init() {
 
     if ( ! defined( 'TESTIMONIAL_BLOCKS_VERSION' ) ) {
-        define( 'TESTIMONIAL_BLOCKS_VERSION', '1.3.3' );
+        define( 'TESTIMONIAL_BLOCKS_VERSION', '1.3.4' );
     }
     if ( ! defined( 'TESTIMONIAL_BLOCKS_ADMIN_URL' ) ) {
         define( 'TESTIMONIAL_BLOCKS_ADMIN_URL', plugin_dir_url( __FILE__ ) );
@@ -82,6 +82,26 @@ function create_block_testimonial_block_init() {
     if ( ! defined( 'TESTIMONIAL_BLOCKS_ADMIN_PATH' ) ) {
         define( 'TESTIMONIAL_BLOCKS_ADMIN_PATH', dirname( __FILE__ ) );
     }
+
+    /**
+     * The template browser ("Choose" / "Start Blank"), its modal and the
+     * reusable-block notice, under this plugin's own handle.
+     *
+     * It was registered as `essential-blocks-iconpicker-css`, a handle eleven
+     * Essential Blocks plugins register for their own style-modules.css.
+     * wp_register_style() keeps only the first, which is another plugin's
+     * icon-picker sheet, so this file never loaded and the Choose template screen
+     * and modal rendered unstyled. Registered here, on `init`, so the block's
+     * editor style can pull it into the editor canvas (below); the controls
+     * stylesheet enqueues it in the admin document, where the modal renders.
+     */
+    wp_register_style(
+        'testimonial-wp-block-style-modules',
+        TESTIMONIAL_BLOCKS_ADMIN_URL . 'dist/style-modules.css',
+        [],
+        TESTIMONIAL_BLOCKS_VERSION,
+        'all'
+    );
 
     $script_asset_path = TESTIMONIAL_BLOCKS_ADMIN_PATH . "/dist/index.asset.php";
     if ( ! file_exists( $script_asset_path ) ) {
@@ -163,7 +183,12 @@ function create_block_testimonial_block_init() {
     wp_register_style(
         'create-block-testimonial-block-frontend-style',
         $style_css,
-        [ 'essential-blocks-animation', 'testimonial-wp-block-fontawesome' ],
+        array_merge(
+            [ 'essential-blocks-animation', 'testimonial-wp-block-fontawesome' ],
+            // The "Choose" / "Start Blank" placeholder renders in the editor canvas,
+            // which only receives block styles. Front-end pages never need it.
+            is_admin() ? [ 'testimonial-wp-block-style-modules' ] : []
+        ),
         TESTIMONIAL_BLOCKS_VERSION
     );
 
@@ -179,7 +204,7 @@ function create_block_testimonial_block_init() {
                 // attributes, so published posts work without a re-save.
                 Testimonial_Font_Loader::enqueue_for_attributes( $attributes );
             }
-            return $content;
+            return testimonial_wp_block_label_rating( $content );
         }
     ];
 
@@ -197,6 +222,48 @@ function create_block_testimonial_block_init() {
 }
 
 add_action( 'init', 'create_block_testimonial_block_init' );
+
+/**
+ * Give the star rating an accessible name ("Rated 4 out of 5").
+ *
+ * The stars are aria-hidden icons, so screen readers announced nothing. The label
+ * is added at render time rather than in save(): changing the saved markup would
+ * invalidate every existing block, and a translated string in save() would break
+ * validation whenever the site language changes.
+ *
+ * @param string $content Saved block markup.
+ * @return string
+ */
+function testimonial_wp_block_label_rating( $content ) {
+    if ( ! class_exists( 'WP_HTML_Tag_Processor' ) || false === strpos( $content, 'eb-testimonial-rating' ) ) {
+        return $content;
+    }
+
+    $tags = new WP_HTML_Tag_Processor( $content );
+    while ( $tags->next_tag( [ 'class_name' => 'eb-testimonial-rating' ] ) ) {
+        if ( ! preg_match( '/\brating-([1-5])\b/', (string) $tags->get_attribute( 'class' ), $match ) ) {
+            continue;
+        }
+        $tags->set_attribute( 'role', 'img' );
+        $tags->set_attribute(
+            'aria-label',
+            /* translators: %d: star rating from 1 to 5. */
+            sprintf( __( 'Rated %d out of 5', 'testimonial-wp-block' ), (int) $match[1] )
+        );
+    }
+
+    return $tags->get_updated_html();
+}
+
+/**
+ * Load JS translations for the editor script under this plugin's text domain.
+ */
+function testimonial_wp_block_script_translations() {
+    if ( function_exists( 'wp_set_script_translations' ) ) {
+        wp_set_script_translations( 'create-block-testimonial-block-editor-script', 'testimonial-wp-block' );
+    }
+}
+add_action( 'enqueue_block_editor_assets', 'testimonial_wp_block_script_translations' );
 
 /**
  * Block icons are filled #6C3BFF, which almost disappears on the highlighted row of

@@ -30,7 +30,7 @@ if ( ! class_exists( 'Testimonial_Font_Loader' ) ) {
         /**
          * Style handle for the combined Google Fonts request.
          */
-        const HANDLE = 'eb-block-fonts';
+        const HANDLE = 'testimonial-wp-block-google-fonts';
 
         protected static $instances = null;
 
